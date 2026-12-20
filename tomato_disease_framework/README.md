@@ -26,13 +26,47 @@ This repository contains an experimental tomato-leaf classification and explanat
 - `scripts/`: operational scripts
 - `tests/`: validation tests
 
-## Phase status
+## Phase roadmap (Phases 1–13)
 
-- **Implemented:** dataset inspection and official splits (Phases 1–2); EfficientNet-B0 and dynamic-attention classifier work and evaluation tooling (Phases 3–5); Grad-CAM (Phase 8); structured VLM explanation integration (Phase 9); knowledge-base loading/retrieval and recommendation-policy enforcement (Phase 10).
-- **Audited, not established:** Phase 6 did not establish verified disease-lesion masks; Phase 7 did not establish severity targets or longitudinal progression ground truth. Training models for these targets is not justified by the available labels.
-- **Experimental:** classifier and Grad-CAM results are from the controlled PlantVillage dataset. The Gemini-backed explanation flow is an experimental integration and its output requires human review.
-- **Planned/not implemented:** Score-CAM, a Streamlit application, and the research dashboard.
-- **Not established/not implemented:** AR, field performance, and real-world generalization.
+Status below describes the current implementation and evidence; it does not
+establish scientific validation or field readiness.
+
+1. **Dataset inspection — completed:** PlantVillage tomato data were audited
+   and documented. The dataset itself is externally hosted, not included in
+   the repository.
+2. **Splits and preprocessing — completed:** official train, validation, and
+   test CSV splits and the corresponding preprocessing pipeline are available.
+3. **EfficientNet-B0 baseline — implemented:** the 10-class baseline and
+   trained checkpoint are used by the downstream evaluation pipeline. The
+   checkpoint is a Git-ignored external artifact.
+4. **Dynamic Self-Attention classifier — experimental:** a separate
+   EfficientNet-B0 attention model and training/evaluation code are present.
+   Its results do not establish field generalization.
+5. **Model evaluation and comparison — implemented tooling:** evaluation and
+   comparison code is available; saved experiment results may be Git-ignored
+   and need to be supplied separately.
+6. **Segmentation feasibility — audited:** verified disease-lesion masks have
+   not been established. The U-Net model and segmentation trainer are
+   placeholders; lesion-segmentation training is not justified.
+7. **Severity and progression feasibility — audited:** validated severity
+   targets and longitudinal progression ground truth have not been established.
+8. **Grad-CAM — implemented:** class-conditioned attribution is available.
+   It is not lesion segmentation; Score-CAM is not implemented.
+9. **Structured VLM explanation — implemented, experimental:** schema
+   validation and the Gemini backend are available. Explanations require
+   human review; the live API requires credentials and external service access.
+10. **Knowledge base and recommendation policy — implemented, fail-closed:**
+    all 9 packaged disease sources remain unverified and management guidance
+    is empty, so recommendations are withheld.
+11. **Streamlit application — planned, not implemented:** the existing app
+    file is a placeholder, not a working interface.
+12. **Research dashboard and evaluation — planned, not implemented.**
+13. **Documentation and project report — ongoing:** current documentation
+    records implemented work, audit outcomes, and limitations.
+
+AR is not implemented. PlantVillage results do not establish farmer-field
+performance, severity assessment, longitudinal progression, or
+real-world generalization.
 
 ## Environment
 
@@ -47,8 +81,10 @@ The following are observed environments, not pinned or guaranteed
 reproducible environments:
 
 - **Local Windows / VS Code:** Python 3.13.7 and PyTorch 2.12.0+cpu. CUDA was
-  unavailable. The PlantVillage dataset and Phase 3 checkpoint are not
-  available in this local environment.
+  unavailable. The PlantVillage dataset is not available locally. The Phase 3
+  checkpoint is present in the current workspace at
+  `results/phase3/efficientnet_b0_baseline/best_checkpoint.pt`, but `.gitignore`
+  excludes it from Git.
 - **Google Colab:** Python 3.13.18 and PyTorch 2.14.1+cpu. CUDA was
   unavailable in the observed runtime. The dataset and Phase 3 checkpoint
   paths listed below were confirmed accessible there.
@@ -61,7 +97,7 @@ versions above are not dependency pins.
 
 ### External data, checkpoints, and experiment outputs
 
-The dataset and trained checkpoint are user-managed external artifacts, not
+The dataset and trained checkpoint are user-managed artifacts and are not
 included in a fresh clone. In the observed Colab setup, the PlantVillage
 dataset root was:
 
