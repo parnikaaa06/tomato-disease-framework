@@ -1,0 +1,174 @@
+experiment: efficientnet_b0_baseline
+model_name: EfficientNetB0
+checkpoint: results/phase3/efficientnet_b0_baseline/best_checkpoint.pt
+test_split: data/splits/test.csv
+test_sample_count: 2725
+class_names:
+- Tomato___Bacterial_spot
+- Tomato___Early_blight
+- Tomato___Late_blight
+- Tomato___Leaf_Mold
+- Tomato___Septoria_leaf_spot
+- Tomato___Spider_mites Two-spotted_spider_mite
+- Tomato___Target_Spot
+- Tomato___Tomato_Yellow_Leaf_Curl_Virus
+- Tomato___Tomato_mosaic_virus
+- Tomato___healthy
+metrics:
+  accuracy: 0.998165137614679
+  macro_precision: 0.997592940685046
+  macro_recall: 0.998133404700504
+  macro_f1: 0.997854123378788
+  weighted_f1: 0.9981666194465153
+  per_class:
+    Tomato___Bacterial_spot:
+      precision: 1.0
+      recall: 1.0
+      f1: 1.0
+      support: 319
+    Tomato___Early_blight:
+      precision: 0.9868421052631579
+      recall: 1.0
+      f1: 0.9933774834437086
+      support: 150
+    Tomato___Late_blight:
+      precision: 0.9930555555555556
+      recall: 1.0
+      f1: 0.9965156794425087
+      support: 286
+    Tomato___Leaf_Mold:
+      precision: 1.0
+      recall: 1.0
+      f1: 1.0
+      support: 143
+    Tomato___Septoria_leaf_spot:
+      precision: 1.0
+      recall: 0.9962406015037594
+      f1: 0.9981167608286252
+      support: 266
+    Tomato___Spider_mites Two-spotted_spider_mite:
+      precision: 0.996031746031746
+      recall: 1.0
+      f1: 0.9980119284294234
+      support: 251
+    Tomato___Target_Spot:
+      precision: 1.0
+      recall: 0.990521327014218
+      f1: 0.9952380952380953
+      support: 211
+    Tomato___Tomato_Yellow_Leaf_Curl_Virus:
+      precision: 1.0
+      recall: 0.9987562189054726
+      f1: 0.9993777224642191
+      support: 804
+    Tomato___Tomato_mosaic_virus:
+      precision: 1.0
+      recall: 1.0
+      f1: 1.0
+      support: 56
+    Tomato___healthy:
+      precision: 1.0
+      recall: 0.99581589958159
+      f1: 0.9979035639412998
+      support: 239
+  confusion_matrix:
+  - - 319
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+  - - 0
+    - 150
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+  - - 0
+    - 0
+    - 286
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+  - - 0
+    - 0
+    - 0
+    - 143
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+  - - 0
+    - 1
+    - 0
+    - 0
+    - 265
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+  - - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 251
+    - 0
+    - 0
+    - 0
+    - 0
+  - - 0
+    - 1
+    - 0
+    - 0
+    - 0
+    - 1
+    - 209
+    - 0
+    - 0
+    - 0
+  - - 0
+    - 0
+    - 1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 803
+    - 0
+    - 0
+  - - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 56
+    - 0
+  - - 0
+    - 0
+    - 1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 238

@@ -20,7 +20,7 @@ This repository contains an experimental tomato-leaf classification and explanat
 - `explainability/`: Grad-CAM implementation; Score-CAM is not implemented
 - `vlm/`: VLM explanation templates and prompts
 - `knowledge_base/`: disease records, source audit, and fail-closed retrieval policy
-- `app/`: reserved for a future interface; the Streamlit file is a placeholder, not a working app
+- `app/`: Streamlit research interface and local inference integration
 - `results/`: experiment outputs and reports; many run artifacts and checkpoints are ignored by Git
 - `configs/`: configuration files
 - `scripts/`: operational scripts
@@ -58,15 +58,74 @@ establish scientific validation or field readiness.
 10. **Knowledge base and recommendation policy — implemented, fail-closed:**
     all 9 packaged disease sources remain unverified and management guidance
     is empty, so recommendations are withheld.
-11. **Streamlit application — planned, not implemented:** the existing app
-    file is a placeholder, not a working interface.
-12. **Research dashboard and evaluation — planned, not implemented.**
+11. **Streamlit application — implemented:** the app provides Home, Analyze
+    Leaf, Disease Library, About, and Research Dashboard sections. Analyze
+    Leaf runs the local classifier and Grad-CAM only when explicitly requested
+    and requires the Phase 3 checkpoint.
+12. **Research dashboard and evaluation — implemented:** the Streamlit
+    dashboard presents validated dataset, full-test Phase 3 baseline,
+    sample-only Phase 8 Grad-CAM, and Phase 10A knowledge-source audit
+    artifacts when those reports are available. It is read-only and does not
+    load the image dataset or model. The evaluation remains limited to
+    controlled PlantVillage data; the Grad-CAM sample is not a full-test
+    evaluation.
 13. **Documentation and project report — ongoing:** current documentation
     records implemented work, audit outcomes, and limitations.
 
 AR is not implemented. PlantVillage results do not establish farmer-field
 performance, severity assessment, longitudinal progression, or
 real-world generalization.
+
+## Run the Streamlit application
+
+From the repository root, install the project dependencies if needed and
+start the local application:
+
+```powershell
+python -m pip install -r requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+Streamlit opens the site at `http://localhost:8501`. The Home page can be
+viewed without the model checkpoint. Analyze Leaf loads the local model only
+when analysis is requested and requires
+`results/phase3/efficientnet_b0_baseline/best_checkpoint.pt`; that checkpoint
+is not included in a fresh clone. This command runs the application locally;
+it does not publish it to the internet.
+
+### Deploy on Streamlit Community Cloud
+
+Create a Community Cloud app for this repository using branch `main` and
+`app/streamlit_app.py` as the entry point. The dashboard and other pages work
+without the model checkpoint. The Analyze Leaf page reports a setup message
+and does not run inference when the checkpoint is unavailable.
+
+The trained checkpoint is Git-ignored and must not be added to the public
+repository. For Community Cloud, host it in a private HTTPS artifact store.
+In the deployed app's **Settings → Secrets**, configure:
+
+```toml
+TDF_CHECKPOINT_URL = "https://your-private-artifact-host/path/to/best_checkpoint.pt"
+TDF_CHECKPOINT_SHA256 = "64-character-sha256-digest"
+TDF_CHECKPOINT_TOKEN = "optional-bearer-token"
+```
+
+`TDF_CHECKPOINT_URL` and `TDF_CHECKPOINT_SHA256` are required for an external
+artifact; the token is optional for stores that use a signed URL. The app
+rejects non-HTTPS URLs and redirects to HTTP, verifies the downloaded file
+against the configured digest, and caches it only in the runtime's temporary
+directory. The configured URL, digest, and token are read from Streamlit
+secrets or environment variables and must not be committed. Calculate the
+digest locally without printing or uploading the checkpoint:
+
+```powershell
+Get-FileHash "results\phase3\efficientnet_b0_baseline\best_checkpoint.pt" -Algorithm SHA256
+```
+
+For a runtime where the checkpoint is already provisioned as a file, set
+`TDF_CHECKPOINT_PATH` to its absolute path (or a path relative to the project
+root). No Gemini API key or external VLM service is required by the deployed
+application.
 
 ## Environment
 
@@ -121,10 +180,6 @@ images. Their exact external locations and stable checksums have not been
 established, so full reproduction from the repository alone is not claimed.
 The output folders in the Colab examples below are placeholders; replace
 `YOUR_OUTPUT_FOLDER` with a folder you choose in your mounted Drive.
-
-Although `requirements.txt` includes the Streamlit dependency, this does not
-mean a Streamlit application exists; `app/streamlit_app.py` remains a
-placeholder.
 
 ## Phase 8: Grad-CAM demonstration
 

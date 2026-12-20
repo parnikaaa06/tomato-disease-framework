@@ -34,3 +34,6 @@ results/
 # IDE settings
 .vscode/
 .DS_Store
+
+# Local Streamlit secrets
+.streamlit/secrets.toml
