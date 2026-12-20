@@ -159,6 +159,25 @@ def test_recommendations_require_sufficient_relevant_guidance_and_verified_sourc
     ]
 
 
+def test_verified_source_without_management_guidance_is_withheld():
+    data = knowledge_base(source=TEST_SOURCE)
+    data["records"][0]["management_guidance"] = []
+
+    result = build_recommendations(CLASS_ID, data)
+
+    assert result["status"] == "withheld_no_verified_source"
+    assert result["items"] == []
+    assert result["withheld_reason"] == "no_sufficient_relevant_guidance"
+
+
+def test_missing_management_guidance_field_fails_closed():
+    data = knowledge_base(source=TEST_SOURCE)
+    del data["records"][0]["management_guidance"]
+
+    with pytest.raises(KnowledgeBaseError, match="must contain exactly"):
+        build_recommendations(CLASS_ID, data)
+
+
 @pytest.mark.parametrize(
     ("source", "support_status", "expected_reason"),
     [
