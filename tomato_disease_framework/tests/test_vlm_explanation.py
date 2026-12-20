@@ -406,6 +406,53 @@ def test_backend_cannot_supply_or_override_recommendations():
         )
 
 
+@pytest.mark.parametrize("field", ["observation", "summary", "claim"])
+def test_vlm_cannot_embed_treatment_recommendations_in_explanation_text(
+    field: str,
+):
+    response = valid_backend_response()
+    instruction = "Apply fungicide to control the disease."
+    if field == "observation":
+        response["observations"][0]["text"] = instruction
+    elif field == "summary":
+        response["summary"] = instruction
+    else:
+        response["claims"][0]["text"] = instruction
+
+    with pytest.raises(ValueError, match="must not provide recommendations"):
+        generate_structured_explanation(
+            TinyClassifier(),
+            torch.randn(1, 3, 24, 24),
+            Image.new("RGB", (24, 24)),
+            ["Tomato___Early_blight", "Tomato___Late_blight", "Tomato___healthy"],
+            FakeBackend(response),
+        )
+
+
+@pytest.mark.parametrize(
+    "limitation",
+    [
+        "No treatment recommendation can be made from this image alone.",
+        "The evidence is insufficient to suggest a treatment.",
+        "The image does not establish whether fungicide treatment is appropriate.",
+    ],
+)
+@pytest.mark.parametrize("field", ["observation", "summary", "claim"])
+def test_vlm_accepts_non_actionable_treatment_limitations(
+    field: str,
+    limitation: str,
+):
+    response = valid_backend_response()
+    if field == "observation":
+        response["observations"][0]["text"] = limitation
+    elif field == "summary":
+        response["summary"] = limitation
+    else:
+        response["claims"][0]["text"] = limitation
+
+    validate_backend_response(response)
+
+
 def test_application_generates_recommendations_only_from_verified_local_record():
     model = TinyClassifier()
     with torch.no_grad():

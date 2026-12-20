@@ -362,6 +362,37 @@ _DEFINITIVE_DISEASE_PATTERNS = (
         re.IGNORECASE,
     ),
 )
+_ACTION_VERBS = (
+    r"(?:apply|spray|treat|remove|prune|fertili[sz]e|irrigate|"
+    r"discard|destroy|isolate|use)"
+)
+_ACTION_GERUNDS = (
+    r"(?:applying|spraying|treating|removing|pruning|fertili[sz]ing|"
+    r"irrigating|discarding|destroying|isolating|using)"
+)
+_UNSUPPORTED_RECOMMENDATION_PATTERNS = (
+    re.compile(
+        r"(?:^|[.!?]\s*)(?:please\s+)?"
+        + _ACTION_VERBS
+        + r"\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:you|growers?|users?)\s+(?:should|must|need to|may want to)\s+"
+        + _ACTION_VERBS
+        + r"\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:recommend|suggest|advise)\s+(?:that\s+)?"
+        r"(?:(?:you|growers?|users?)\s+)?"
+        + _ACTION_VERBS
+        + r"\b|\b(?:recommend|suggest|advise)\s+"
+        + _ACTION_GERUNDS
+        + r"\b",
+        re.IGNORECASE,
+    ),
+)
 
 
 def _reject_definitive_disease_confirmation(text: str, path: str) -> None:
@@ -375,6 +406,12 @@ def _reject_definitive_disease_confirmation(text: str, path: str) -> None:
         )
 
 
+def _reject_unsupported_recommendations(text: str, path: str) -> None:
+    """Reject common explicit advice; indirect recommendations may go undetected."""
+    if any(pattern.search(text) for pattern in _UNSUPPORTED_RECOMMENDATION_PATTERNS):
+        raise ValueError(f"{path} must not provide recommendations.")
+
+
 def _validate_explanation_language(
     observations: list[dict[str, Any]],
     summary: str,
@@ -382,14 +419,20 @@ def _validate_explanation_language(
     path: str,
 ) -> None:
     for index, observation in enumerate(observations):
+        observation_path = f"{path}.observations[{index}].text"
         _reject_definitive_disease_confirmation(
-            observation["text"], f"{path}.observations[{index}].text"
+            observation["text"], observation_path
         )
+        _reject_unsupported_recommendations(observation["text"], observation_path)
+    summary_path = f"{path}.summary"
     _reject_definitive_disease_confirmation(summary, f"{path}.summary")
+    _reject_unsupported_recommendations(summary, summary_path)
     for index, claim in enumerate(claims):
+        claim_path = f"{path}.claims[{index}].text"
         _reject_definitive_disease_confirmation(
-            claim["text"], f"{path}.claims[{index}].text"
+            claim["text"], claim_path
         )
+        _reject_unsupported_recommendations(claim["text"], claim_path)
 
 
 def _validate_value(value: Any, schema: dict[str, Any], path: str) -> None:
