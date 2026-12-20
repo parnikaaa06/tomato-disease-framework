@@ -1,46 +1,38 @@
 ﻿# Explainable Vision-Language and Augmented Reality Framework for Early Plant Disease Detection
 
-This project is an empty, scientific baseline scaffold for a Level 1 prototype focused on the tomato subset of the PlantVillage dataset. The goal is to build a reproducible pipeline for disease classification, segmentation feasibility checks, severity estimation, explainability, and knowledge-grounded recommendations without claiming real-world generalization.
+This repository contains an experimental tomato-leaf classification and explanation pipeline evaluated on the controlled PlantVillage dataset. Implemented work includes Phase 3 EfficientNet-B0 classifiers, Phase 8 Grad-CAM, Phase 9 structured vision-language explanations, and Phase 10 knowledge-base retrieval with an application-owned, fail-closed recommendation policy. The project also includes dataset/split documentation and feasibility audits. These results do not establish field performance or real-world generalization.
 
 ## Scope
 
 - Level 1 only
 - Controlled PlantVillage tomato subset
-- No AR, no temporal progression, no real-world deployment claims
-- Scientific validity preserved through dataset inspection, checks, and explicit future-stage roadmap
+- No implemented augmented-reality (AR) experience or field deployment
+- Disease severity, temporal progression, and disease-lesion ground truth are not established
+- Dataset checks, software tests, and source audits document evidence and limitations; they do not establish scientific validity
 
 ## Project structure
 
 - `data/`: dataset storage, processed data, split files, and dataset reports
-- `models/`: classifier and segmentation model definitions
+- `models/`: classifier model definitions; the U-Net file is a placeholder
 - `preprocessing/`: transforms, image quality checks, and preprocessing utilities
-- `training/`: training scripts for classifiers and segmentation models
+- `training/`: classifier training scripts; the segmentation trainer is a placeholder
 - `evaluation/`: metrics and evaluation logic
-- `explainability/`: Grad-CAM / Score-CAM implementations
+- `explainability/`: Grad-CAM implementation; Score-CAM is not implemented
 - `vlm/`: VLM explanation templates and prompts
-- `knowledge_base/`: disease knowledge retrieval source and recommendations
-- `app/`: Streamlit interface
-- `results/`: experiments and reports
+- `knowledge_base/`: disease records, source audit, and fail-closed retrieval policy
+- `app/`: reserved for a future interface; the Streamlit file is a placeholder, not a working app
+- `results/`: experiment outputs and reports; many run artifacts and checkpoints are ignored by Git
 - `configs/`: configuration files
 - `scripts/`: operational scripts
 - `tests/`: validation tests
 
-## Phase roadmap
+## Phase status
 
-- Phase 0: project initialization
-- Phase 1: dataset acquisition and inspection
-- Phase 2: data splitting and preprocessing
-- Phase 3: EfficientNet-B0 baseline
-- Phase 4: EfficientNet-B0 + dynamic self-attention
-- Phase 5: evaluation and comparison
-- Phase 6: segmentation feasibility only if valid annotations exist
-- Phase 7: severity/progression feasibility audit; estimation only if validated targets are available
-- Phase 8: Grad-CAM / Score-CAM
-- Phase 9: structured VLM explanation
-- Phase 10: knowledge-grounded recommendation
-- Phase 11: Streamlit app
-- Phase 12: research dashboard and evaluation
-- Phase 13: documentation and report
+- **Implemented:** dataset inspection and official splits (Phases 1–2); EfficientNet-B0 and dynamic-attention classifier work and evaluation tooling (Phases 3–5); Grad-CAM (Phase 8); structured VLM explanation integration (Phase 9); knowledge-base loading/retrieval and recommendation-policy enforcement (Phase 10).
+- **Audited, not established:** Phase 6 did not establish verified disease-lesion masks; Phase 7 did not establish severity targets or longitudinal progression ground truth. Training models for these targets is not justified by the available labels.
+- **Experimental:** classifier and Grad-CAM results are from the controlled PlantVillage dataset. The Gemini-backed explanation flow is an experimental integration and its output requires human review.
+- **Planned/not implemented:** Score-CAM, a Streamlit application, and the research dashboard.
+- **Not established/not implemented:** AR, field performance, and real-world generalization.
 
 ## Environment
 
@@ -48,6 +40,55 @@ Python and PyTorch are used, with a configurable device selection:
 
 - `cuda` if available
 - otherwise `cpu`
+
+### Observed environments and reproducibility
+
+The following are observed environments, not pinned or guaranteed
+reproducible environments:
+
+- **Local Windows / VS Code:** Python 3.13.7 and PyTorch 2.12.0+cpu. CUDA was
+  unavailable. The PlantVillage dataset and Phase 3 checkpoint are not
+  available in this local environment.
+- **Google Colab:** Python 3.13.18 and PyTorch 2.14.1+cpu. CUDA was
+  unavailable in the observed runtime. The dataset and Phase 3 checkpoint
+  paths listed below were confirmed accessible there.
+
+GPU execution was not verified in either observed environment. The Colab
+environment is not asserted to be the original training environment.
+`requirements.txt` mostly specifies minimum package versions, so installing
+it at different times can resolve to different versions; the observed package
+versions above are not dependency pins.
+
+### External data, checkpoints, and experiment outputs
+
+The dataset and trained checkpoint are user-managed external artifacts, not
+included in a fresh clone. In the observed Colab setup, the PlantVillage
+dataset root was:
+
+```text
+/content/drive/.shortcut-targets-by-id/1TqpwmwVmWbDv2rn_DsNCh1aVjB1QZwca/PlantVillage/plantvillage dataset/color
+```
+
+The Phase 3 EfficientNet-B0 checkpoint was confirmed accessible at:
+
+```text
+/content/drive/MyDrive/UROP_Plant_Disease/results/phase3/efficientnet_b0_baseline/best_checkpoint.pt
+```
+
+These are Drive locations, not public download links. `.gitignore` excludes
+checkpoint files (`*.pt`, `*.pth`, and `*.ckpt`), `data/raw/`,
+`data/processed/`, and untracked files under `results/`; explicitly tracked
+reports may still be present. Consequently, a fresh clone does not contain
+the dataset or trained checkpoint. Phase 5 and Phase 8
+reproduction may also require additional ignored result artifacts and dataset
+images. Their exact external locations and stable checksums have not been
+established, so full reproduction from the repository alone is not claimed.
+The output folders in the Colab examples below are placeholders; replace
+`YOUR_OUTPUT_FOLDER` with a folder you choose in your mounted Drive.
+
+Although `requirements.txt` includes the Streamlit dependency, this does not
+mean a Streamlit application exists; `app/streamlit_app.py` remains a
+placeholder.
 
 ## Phase 8: Grad-CAM demonstration
 
@@ -70,19 +111,28 @@ the dataset root can be provided through the configured `TDF_DATASET_ROOT`
 environment variable. The output path can point to a mounted Google Drive.
 
 In Colab, mount Drive and run the module from the cloned repository root. Use
-the actual dataset and checkpoint locations in your Drive:
+the default repository directory name consistently. On a first-time checkout:
 
 ```python
 from google.colab import drive
 drive.mount("/content/drive")
-%cd /content/tomato_disease_framework
+%cd /content
+!git clone https://github.com/parnikaaa06/tomato-disease-framework.git
+%cd /content/tomato-disease-framework
+```
+
+For an existing checkout, pull updates and return to that same directory:
+
+```python
+%cd /content/tomato-disease-framework
+!git pull
 ```
 
 ```bash
 !python -m evaluation.visualize_gradcam \
-  --dataset-root "/content/drive/MyDrive/PlantVillage/tomato" \
-  --checkpoint "/content/drive/MyDrive/tomato-disease/results/phase3/efficientnet_b0_baseline/best_checkpoint.pt" \
-  --output "/content/drive/MyDrive/tomato-disease/phase8/gradcam_example.png"
+  --dataset-root "/content/drive/.shortcut-targets-by-id/1TqpwmwVmWbDv2rn_DsNCh1aVjB1QZwca/PlantVillage/plantvillage dataset/color" \
+  --checkpoint "/content/drive/MyDrive/UROP_Plant_Disease/results/phase3/efficientnet_b0_baseline/best_checkpoint.pt" \
+  --output "/content/drive/MyDrive/YOUR_OUTPUT_FOLDER/phase8/gradcam_example.png"
 ```
 
 Grad-CAM visualizes model sensitivity for the selected class; its heatmap is
@@ -121,13 +171,15 @@ the complete test set. Grad-CAM heatmaps do not validate lesion segmentation.
 
 The provider-neutral orchestrator can be explicitly given a Gemini backend.
 The Phase 3 classifier remains the source of the predicted class and
-uncalibrated softmax score; Gemini generates only visual observations and
-evidence-linked explanation claims. The application validates the response
-locally and always withholds recommendations because no verified
-recommendation source is currently configured. Recommendations are handled
-only by the separate Phase 10 application policy, never by Gemini. Human review
-remains necessary: schema-valid model output is not proof that a natural-language
-claim is factually correct.
+uncalibrated softmax score; the VLM is prompted for visual observations and
+evidence-linked explanation claims. It cannot populate or override the
+separate structured recommendation field; that decision belongs to the
+application-owned Phase 10 policy, which remains fail-closed. Free-text fields
+also undergo lexical checks for recommendation-like language. These checks are
+safeguards, not semantic guarantees, and may not catch every indirect
+recommendation. With the current knowledge base, the application withholds
+management recommendations. Human review remains necessary: schema-valid model
+output is not proof that a natural-language claim is factually correct.
 
 ### Install and configure
 
@@ -172,11 +224,20 @@ python -m pytest -v
 ```
 
 To deliberately send one request with synthetic images and verify the live
-Gemini structured-output configuration, set the key and opt-in flag, then run:
+Gemini structured-output configuration, set the key and opt-in flag, then run
+the following **Bash** command (the environment-variable assignment is
+Bash-specific, not PowerShell):
 
 ```bash
 RUN_GEMINI_INTEGRATION=1 python -m pytest -o addopts= \
   -m gemini_integration -q tests/test_gemini_integration.py
+```
+
+In PowerShell, use:
+
+```powershell
+$env:RUN_GEMINI_INTEGRATION = "1"
+python -m pytest -o "addopts=" -m gemini_integration -q tests/test_gemini_integration.py
 ```
 
 In Colab, after loading the key from Secrets as above:
@@ -217,9 +278,9 @@ you want a non-default model. Then run from the repository root:
 ```bash
 !python -m evaluation.run_phase9_experiment \
   --config configs/phase3_baseline.yaml \
-  --dataset-root "/content/drive/MyDrive/PlantVillage/tomato" \
-  --checkpoint "/content/drive/MyDrive/tomato-disease/results/phase3/efficientnet_b0_baseline/best_checkpoint.pt" \
-  --output-dir "/content/drive/MyDrive/tomato-disease/phase9/single_image" \
+  --dataset-root "/content/drive/.shortcut-targets-by-id/1TqpwmwVmWbDv2rn_DsNCh1aVjB1QZwca/PlantVillage/plantvillage dataset/color" \
+  --checkpoint "/content/drive/MyDrive/UROP_Plant_Disease/results/phase3/efficientnet_b0_baseline/best_checkpoint.pt" \
+  --output-dir "/content/drive/MyDrive/YOUR_OUTPUT_FOLDER/phase9/single_image" \
   --row-index 0
 ```
 
@@ -259,16 +320,24 @@ The original image and a grayscale Grad-CAM heatmap, plus classifier context,
 are sent to Google's cloud service for inference. Do not send images unless
 you have permission and accept the provider's applicable data handling terms.
 The heatmap is attribution evidence, not a lesion mask. Outputs are not
-validated against disease-specific ground truth, do not provide treatments,
-and do not establish field reliability; review every explanation before use.
+validated against disease-specific ground truth and do not establish field
+reliability. Structured management recommendations remain withheld; lexical
+checks do not guarantee that free text contains no indirect advice. Review
+every explanation before use.
 
 ## Phase 10: knowledge-grounded recommendations
 
 `knowledge_base/tomato_diseases.json` now provides deterministic exact-class
-records for the ten PlantVillage tomato labels. It contains disease display
-names only: there are currently no source records, background claims, reported
-symptom claims, or management guidance in the file. **No real source has been
-verified and recommendations remain withheld for every class.**
+records for the ten PlantVillage tomato labels. The file contains 10 class
+records, 9 candidate disease sources, and associated background and symptom
+claims. **All 9 packaged sources remain `unverified`; their verification
+metadata is empty, and management guidance is empty for every class.
+Consequently, management recommendations are currently withheld.**
+
+The Phase 10A audit classified 6 candidate sources as partially supported and
+3 as unverified based on its claim/content review. Partial claim support is an
+audit assessment, not production verification: it does not change any source's
+`unverified` status or authorize recommendations.
 
 Retrieval uses the Phase 3 classifier's predicted class as an exact lookup key;
 it does not substitute another record and does not treat the prediction as a
@@ -299,5 +368,6 @@ python -m pytest -q
 ## Important notes
 
 - Do not add PlantVillage images to version control.
-- This project starts from an empty folder and requires controlled dataset validation before model implementation.
-- The prototype is a rigorous baseline for future real-world generalization work.
+- Model results are from the controlled PlantVillage dataset only; field performance and real-world generalization remain unestablished.
+- Grad-CAM is a model-attribution visualization, not a lesion segmentation mask or validated disease localization method.
+- Disease severity, temporal progression, and AR functionality are not established or implemented.
